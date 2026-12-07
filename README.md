@@ -19,3 +19,10 @@ die Seite liegt auf GitHub Pages, die Daten in einer kostenlosen Firebase Realti
 Beide öffnen die Seite und geben denselben Raumcode (z. B. `anna-ben`) und jeweils ihren eigenen Namen ein.
 Die ersten zwei Namen in einem Raum belegen die Plätze, eine dritte Person wird abgewiesen.
 Der Raumcode ist zugleich das "Passwort": wer ihn kennt, kann den Raum betreten (und die Datenbank ist technisch offen). Für eine private Pflanze reicht das.
+
+## Kontakt-Mechanik und Auswertung
+- Jede Person legt auf ihrem Gerät privat ein Kontakt-Ziel und optional eine Erinnerung fest (⚙️). Das wird nur im Browser gespeichert.
+- Ein Kontakt findet ausserhalb der App statt. Danach giesst die Person die Pflanze und wählt die Kontaktart. Es kommt ein Blatt dazu, die andere Person sieht "Name hat an dich gedacht".
+- Der Zustand der Pflanze (blühend, zufrieden, durstig, welk) richtet sich nach dem eigenen Ziel und dem letzten eigenen Kontakt.
+- Die IOS-Skala (Aron et al., 1992) wird beim ersten Mal und danach alle 7 Tage abgefragt.
+- Für die Auswertung liegen in der Firebase-Datenbank unter `rooms/<Raumcode>/`: `contacts/` (Kontakte mit Art und Zeit), `ios/` (Antworten 1–7 mit Zeit) und `last/` (letzter Kontakt). Slot `a` ist die zuerst angemeldete Person, `b` die zweite, die Namen stehen unter `users/`.

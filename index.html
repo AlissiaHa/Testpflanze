@@ -34,8 +34,12 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 <main id="app">
   <header>
     <div id="who"></div>
-    <button id="logout" hidden>Abmelden</button>
+    <div id="hdrBtns"><button id="gear" aria-label="Einstellungen" hidden>⚙️</button><button id="logout" hidden>Abmelden</button></div>
   </header>
+  <section id="reminder" hidden>
+    <p id="reminderText"></p>
+    <div class="row"><button class="btn primary" id="remGo">Kontakt eintragen</button><button class="btn ghost" id="remNo">Heute nicht</button></div>
+  </section>
   <section id="pending" hidden>
     <p id="pendingText"></p>
     <div class="row">
@@ -101,11 +105,13 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
           <g class="pupil"><ellipse cx="248" cy="338" rx="10" ry="12" fill="#1f1b5e"/><circle cx="251" cy="333" r="3" fill="#fff"/></g></g>
         <path d="M196 350 q4 5 8 0" fill="none" stroke="#1f1b5e" stroke-width="2.5" stroke-linecap="round"/>
         <path id="mouth" d="M190 369 Q200 384 210 369" fill="none" stroke="#1f1b5e" stroke-width="3.5" stroke-linecap="round"/>
+        <path id="mouthSad" d="M191 378 Q200 368 209 378" fill="none" stroke="#1f1b5e" stroke-width="3.5" stroke-linecap="round"/>
       </g></g>
     </svg>
     <svg id="pourcan" viewBox="0 0 120 100" aria-hidden="true"></svg>
   </div>
   <p id="status" role="status"></p>
+  <p id="goalLine"></p>
 
 <style>
 #status{white-space:pre-line;margin:0;font-size:14px;opacity:.8;text-align:center;min-height:21px}
@@ -131,6 +137,50 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 </main>
 
 <style>
+#gear{background:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:15px;line-height:1.2}
+#hdrBtns{display:flex;gap:6px}
+#reminder{width:100%;background:var(--card);border:2px solid var(--pink);border-radius:20px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+#reminder[hidden]{display:none}
+#reminder p{margin:0;font-size:16px;font-weight:500}
+#reminder .row{display:flex;gap:8px;flex-wrap:wrap}
+#goalLine{margin:0;font-size:13px;opacity:.75;text-align:center;min-height:18px}
+.modal{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal[hidden]{display:none}
+.mcard{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:22px 20px;width:min(100%,380px);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.mcard h2{margin:0;font-size:21px;font-weight:600;text-align:center}
+.mcard p{margin:0;font-size:14px;opacity:.85}
+.mcard .note{font-size:12.5px;opacity:.7}
+.mcard label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500}
+.mcard select,.mcard input[type=time]{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.mcard .chk{flex-direction:row;align-items:center;gap:10px}
+.mcard .chk input{width:20px;height:20px;accent-color:var(--blue)}
+.mcard .row{display:flex;gap:8px;flex-wrap:wrap}
+.mcard .row .btn{flex:1}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.types button{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:500;text-align:center}
+.types button span{font-size:26px}
+.types button:active{transform:scale(.96);border-color:var(--blue)}
+.legend{display:flex;justify-content:center;gap:16px;font-size:13px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.iosgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.iosopt{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:6px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:0;font-size:14px;font-weight:600}
+.iosopt:last-child{grid-column:1/-1;max-width:50%;justify-self:center;width:100%}
+.iosopt svg{width:100%;height:auto;max-width:130px}
+.iosopt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--bg))}
+.btn[disabled]{opacity:.5}
+#sheetCancel,#iosLater,#setClose{background:transparent;border:1px solid var(--line)}
+#plant.notrans #size,#plant.notrans .lg{transition:none}
+#mouthSad{display:none}
+#plant.thirsty #mouth,#plant.wilted #mouth{display:none}
+#plant.thirsty #mouthSad,#plant.wilted #mouthSad{display:block}
+#plant.thirsty #leaves,#plant.thirsty #frontLeaf{filter:saturate(.65) brightness(.96)}
+#plant.thirsty #leaves{transform:scaleY(.94)}
+#plant.wilted #leaves,#plant.wilted #frontLeaf{filter:grayscale(.55) brightness(.85)}
+#plant.wilted #leaves{transform:scale(.95,.82)}
+#plant.wilted{animation-duration:8s}
+#plant.bloom #size{filter:drop-shadow(0 0 12px rgba(255,214,102,.75))}
+</style>
+<style>
 #login{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
 #login[hidden]{display:none}
 #loginCard{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:26px 22px;width:min(100%,340px);display:flex;flex-direction:column;gap:12px;text-align:center}
@@ -150,6 +200,44 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
     <button class="btn primary" id="loginBtn" type="submit">Los geht's</button>
   </form>
 </div>
+<div class="modal" id="sheet" hidden>
+  <div class="mcard" role="dialog" aria-labelledby="sheetT">
+    <h2 id="sheetT">Welche Art von Kontakt hat stattgefunden?</h2>
+    <p>Der Kontakt fand ausserhalb der App statt. Deine Partnerperson sieht nur, dass du an sie gedacht hast, nicht die Art.</p>
+    <div class="types" id="types"></div>
+    <button class="btn" id="sheetCancel">Abbrechen</button>
+  </div>
+</div>
+<div class="modal" id="settings" hidden>
+  <div class="mcard" role="dialog" aria-labelledby="setT">
+    <h2 id="setT">Dein persönliches Ziel</h2>
+    <p>Wie oft möchtest du Kontakt haben? Das legst nur du fest, die andere Person sieht es nicht.</p>
+    <label>Kontakt-Ziel
+      <select id="goalSel"></select>
+    </label>
+    <label class="chk"><input type="checkbox" id="remOn"> Ich möchte erinnert werden</label>
+    <label id="remTimeWrap">Uhrzeit der Erinnerung
+      <input type="time" id="remTime" value="18:00">
+    </label>
+    <div id="remTools">
+      <div class="row"><button class="btn ghost" id="notifBtn" type="button">Benachrichtigungen erlauben</button><button class="btn ghost" id="icsBtn" type="button">In Kalender speichern</button></div>
+      <p class="note">Die App erinnert dich, sobald du sie geöffnet hast (oder offen lässt). Für Erinnerungen, die auch bei geschlossener App kommen, speichere sie als wiederkehrenden Termin in deinem Kalender.</p>
+    </div>
+    <p class="note">Gespeichert wird das nur auf diesem Gerät.</p>
+    <div class="row"><button class="btn primary" id="setSave">Speichern</button><button class="btn" id="setClose">Schliessen</button></div>
+    <button class="btn ghost" id="iosOpen" type="button">Nähe-Frage jetzt beantworten</button>
+  </div>
+</div>
+<div class="modal" id="ios" hidden>
+  <div class="mcard" role="dialog" aria-labelledby="iosT">
+    <h2 id="iosT">Wie nah fühlst du dich?</h2>
+    <p id="iosQ"></p>
+    <div class="legend"><span><i style="background:#5a5ae0"></i>Ich</span><span><i style="background:#3fa56a"></i><b id="iosName">Andere Person</b></span></div>
+    <div class="iosgrid" id="iosGrid"></div>
+    <p class="note">Deine Antwort sieht deine Partnerperson nicht. Sie wird nur für die Auswertung gespeichert.</p>
+    <div class="row"><button class="btn primary" id="iosSave" disabled>Speichern</button><button class="btn" id="iosLater">Später</button></div>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script src="config.js"></script>
@@ -157,6 +245,7 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 (function(){
 const $=s=>document.querySelector(s), SVGNS='http://www.w3.org/2000/svg';
 const EMOJIS=['❤️','😍','🌟','👍','😂'];
+let cfg={goal:0,remOn:false,remTime:'18:00',goalSetAt:0,notifDay:'',dismissDay:''}, myLast={}, iosChecked=false, iosVal=0;
 let me=null, state=null, busy=false, dismissedAt=0, seenTogether=0, rq=[], rqRun=false;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
@@ -213,10 +302,10 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>$('#plant').classList.remove
 
 /* ---------- Anzeige ---------- */
 function renderWho(){
-  if(!me){$('#who').textContent='';$('#logout').hidden=true;return}
+  if(!me){$('#who').textContent='';$('#logout').hidden=true;$('#gear').hidden=true;return}
   const p=partner(),w=$('#who');w.textContent='';
   const b=document.createElement('b');b.textContent=me.name;w.append('Du: ',b,' · ',p?'Partner: '+p.name:'warte auf die zweite Person …');
-  $('#logout').hidden=false;
+  $('#logout').hidden=false;$('#gear').hidden=false;
   $('#reactions').querySelectorAll('button').forEach(x=>x.disabled=!p);
 }
 function renderStatus(){
@@ -255,18 +344,20 @@ function applyRoom(room){
   const o=u[mySlot==='a'?'b':'a'];partnerInfo=o?{key:o.key,name:o.name}:null;
   state=room.state||{};
   renderWho();renderStatus();renderPending();checkTogether();if(!busy)renderPlant(state.leaves);
+  myLast=room.last||{};renderCondition();checkReminder();tryIOS();
   const inbox=(room.inbox||{})[mySlot]||{};
   Object.keys(inbox).forEach(k=>{if(rq.length<6)rq.push(inbox[k]);fb('DELETE','/inbox/'+mySlot+'/'+k).catch(()=>{})});
   runQueue();
 }
 async function poll(){
   if(!me||polling)return;polling=true;
-  try{applyRoom((await fb('GET',''))||{})}catch(e){$('#status').textContent='Verbindung verloren …'}
+  try{const [u,st,ib,la]=await Promise.all([fb('GET','/users'),fb('GET','/state'),fb('GET','/inbox/'+mySlot),fb('GET','/last/'+mySlot)]);
+    applyRoom({users:u||{},state:st||{},inbox:{[mySlot]:ib||{}},last:la||{}})}catch(e){$('#status').textContent='Verbindung verloren …'}
   finally{polling=false}
 }
 
 /* ---------- Aktionen ---------- */
-async function water(){
+async function water(type){
   if(busy||!me)return;busy=true;$('#can').disabled=true;
   playWater();
   try{
@@ -275,6 +366,7 @@ async function water(){
     if(accepting)Object.assign(s,{pending:false,togetherAt:now,togetherBy:me.key,togetherByName:me.name});
     else if(!s.pending||s.pendingFrom===me.key)Object.assign(s,{pending:true,pendingFrom:me.key,pendingFromName:me.name,pendingAt:now});
     await fb('PUT','/state',s);state=s;renderStatus();renderPending();setTimeout(()=>renderPlant(s.leaves),1400);
+    await setLast({at:now,type});await fb('POST','/contacts/'+mySlot,{type,at:now});renderCondition();checkReminder();
     toast(accepting?'Zusammen gewässert 💧💧':(partner()?'Gegossen! '+partner().name+' wird gefragt.':'Gegossen!'));
   }catch(e){toast('Konnte nicht gespeichert werden.')}
   setTimeout(()=>{busy=false;$('#can').disabled=false},2200);
@@ -284,6 +376,7 @@ async function sendReaction(e){
   try{await fb('POST','/inbox/'+(mySlot==='a'?'b':'a'),{emoji:e,fromName:me.name,at:Date.now()});toast('Gesendet '+e)}
   catch(err){toast('Reaktion konnte nicht gesendet werden.')}
 }
+async function setLast(patch){const cur=(await fb('GET','/last/'+mySlot))||{};const nx={...cur,...patch};await fb('PUT','/last/'+mySlot,nx);myLast=nx}
 function runQueue(){
   if(rqRun)return;rqRun=true;
   (function step(){const r=rq.shift();if(!r){rqRun=false;return}
@@ -307,25 +400,120 @@ async function login(rawName,rawRoom,silent){
       if(!slot){loginErr('In diesem Raum sind schon zwei Personen. Stimmt dein Name?');roomCode=null;return}
       await fb('PUT','/users/'+slot,{key,name});
     }
-    me={key,name};mySlot=slot;ls.set('plantUser',name);ls.set('plantRoom',room);
+    me={key,name};mySlot=slot;ls.set('plantUser',name);ls.set('plantRoom',room);loadCfg();
     $('#login').hidden=true;seenTogether=+(ls.get('plantSeenTogether')||0);
+    if(!cfg.goalSetAt)openSettings(true);
     await poll();clearInterval(pollTimer);pollTimer=setInterval(poll,3000);
   }catch(e){roomCode=null;me=null;if(!silent)loginErr('Keine Verbindung zum Speicher. Bitte nochmal versuchen.');$('#login').hidden=false}
   finally{$('#loginBtn').disabled=false}
 }
 function logout(){
-  clearInterval(pollTimer);me=null;state=null;partnerInfo=null;roomCode=null;ls.del('plantUser');ls.del('plantRoom');
+  clearInterval(pollTimer);me=null;state=null;partnerInfo=null;roomCode=null;myLast={};iosChecked=false;['sheet','settings','ios'].forEach(i=>$('#'+i).hidden=true);$('#reminder').hidden=true;$('#goalLine').textContent='';$('#plant').classList.remove('thirsty','wilted','bloom');ls.del('plantUser');ls.del('plantRoom');
   renderWho();$('#pending').hidden=true;$('#status').textContent='';$('#login').hidden=false;$('#nameIn').value='';$('#roomIn').value='';
+}
+
+/* ---------- Persönliche Einstellungen (nur auf diesem Gerät) ---------- */
+const GOALS=[{d:1,t:'täglich'},{d:2,t:'alle 2 Tage'},{d:3,t:'alle 3 Tage'},{d:7,t:'1× pro Woche'},{d:14,t:'alle 2 Wochen'},{d:30,t:'1× pro Monat'}];
+const cfgKey=()=>'plantCfg:'+roomCode+':'+(me&&me.key);
+function loadCfg(){cfg={goal:0,remOn:false,remTime:'18:00',goalSetAt:0,notifDay:'',dismissDay:''};try{Object.assign(cfg,JSON.parse(ls.get(cfgKey())||'{}'))}catch(e){}}
+function saveCfg(){ls.set(cfgKey(),JSON.stringify(cfg))}
+const pName=()=>partner()?partner().name:'deine Person';
+function daysSince(){const t=Math.max(myLast.at||0,cfg.goalSetAt||0);return t?(Date.now()-t)/86400000:0}
+function renderCondition(){
+  const pl=$('#plant');pl.classList.remove('thirsty','wilted','bloom');
+  if(!me||!cfg.goal){$('#goalLine').textContent=me?'Lege über ⚙️ dein Kontakt-Ziel fest.':'';return}
+  const g=GOALS.find(x=>x.d===cfg.goal),r=daysSince()/cfg.goal;
+  let z='🌿 zufrieden';
+  if(r>2){pl.classList.add('wilted');z='🥀 welk'}
+  else if(r>1){pl.classList.add('thirsty');z='💧 durstig'}
+  else if(myLast.at&&r<=.5){pl.classList.add('bloom');z='🌼 blühend'}
+  $('#goalLine').textContent='Dein Ziel: '+(g?g.t:'')+' · letzter Kontakt: '+(myLast.at?ago(myLast.at):'noch keiner')+' · Pflanze: '+z;
+}
+function checkReminder(){
+  const el=$('#reminder');
+  if(!me||!cfg.goal||!cfg.remOn){el.hidden=true;return}
+  const [h,m]=(cfg.remTime||'18:00').split(':').map(Number),now=new Date(),today=now.toDateString();
+  const due=daysSince()>=cfg.goal&&now.getHours()*60+now.getMinutes()>=h*60+m;
+  const show=due&&cfg.dismissDay!==today&&$('#pending').hidden;
+  el.hidden=!show;
+  if(due&&show){
+    $('#reminderText').textContent='⏰ Zeit, an '+pName()+' zu denken 🌱';
+    if(cfg.notifDay!==today&&'Notification' in window&&Notification.permission==='granted'){
+      try{new Notification('Zusammenpflanze 🌱',{body:'Zeit, an '+pName()+' zu denken.'})}catch(e){}
+      cfg.notifDay=today;saveCfg();
+    }
+  }
+}
+function anyModal(){return [...document.querySelectorAll('.modal')].some(x=>!x.hidden)}
+function openSettings(first){
+  const sel=$('#goalSel');
+  if(!sel.options.length){const o0=new Option('Kein festes Ziel','0');sel.add(o0);GOALS.forEach(g=>sel.add(new Option(g.t,String(g.d))))}
+  sel.value=String(cfg.goal||0);$('#remOn').checked=!!cfg.remOn;$('#remTime').value=cfg.remTime||'18:00';
+  $('#setT').textContent=first?'Willkommen! Dein persönliches Ziel':'Dein persönliches Ziel';
+  syncRemUI();$('#settings').hidden=false;
+}
+function syncRemUI(){const on=$('#remOn').checked;$('#remTimeWrap').style.display=on?'':'none';$('#remTools').style.display=on?'':'none';$('#notifBtn').style.display=('Notification' in window)?'':'none'}
+function closeSettings(){$('#settings').hidden=true;tryIOS()}
+function saveSettings(){
+  const g=+$('#goalSel').value;
+  if(g!==cfg.goal||!cfg.goalSetAt)cfg.goalSetAt=Date.now();
+  cfg.goal=g;cfg.remOn=g>0&&$('#remOn').checked;cfg.remTime=$('#remTime').value||'18:00';cfg.dismissDay='';
+  saveCfg();closeSettings();renderCondition();checkReminder();toast('Gespeichert');
+}
+function downloadICS(){
+  const g=+$('#goalSel').value;if(!g){toast('Bitte zuerst ein Ziel wählen.');return}
+  const [h,m]=($('#remTime').value||'18:00').split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);
+  const p=n=>String(n).padStart(2,'0'),loc=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(h)}${p(m)}00`,u=new Date(),utc=`${u.getUTCFullYear()}${p(u.getUTCMonth()+1)}${p(u.getUTCDate())}T${p(u.getUTCHours())}${p(u.getUTCMinutes())}${p(u.getUTCSeconds())}Z`;
+  const rule={1:'FREQ=DAILY',2:'FREQ=DAILY;INTERVAL=2',3:'FREQ=DAILY;INTERVAL=3',7:'FREQ=WEEKLY',14:'FREQ=WEEKLY;INTERVAL=2',30:'FREQ=MONTHLY'}[g];
+  const nm=pName().replace(/[,;\\]/g,'\\$&');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Zusammenpflanze//DE','BEGIN:VEVENT','UID:pflanze-'+Date.now()+'@zusammenpflanze','DTSTAMP:'+utc,'DTSTART:'+loc,'RRULE:'+rule,'SUMMARY:An '+nm+' denken 🌱','DESCRIPTION:Kontakt aufnehmen und danach die Pflanze giessen: '+location.href.split('#')[0],'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:An '+nm+' denken','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='pflanze-erinnerung.ics';document.body.appendChild(a);a.click();a.remove();
+  toast('Kalender-Datei erstellt');
+}
+
+/* ---------- Kontaktart ---------- */
+const TYPES=[{id:'chat',e:'💬',t:'Nachricht / Chat'},{id:'call',e:'📞',t:'Anruf'},{id:'video',e:'🎥',t:'Videoanruf'},{id:'meet',e:'🤝',t:'Persönliches Treffen'},{id:'gesture',e:'🎁',t:'Kleine Geste (Karte, Geschenk …)'},{id:'other',e:'✨',t:'Anderes'}];
+function askContact(){if(busy||!me||anyModal())return;$('#sheet').hidden=false}
+TYPES.forEach(t=>{const b=document.createElement('button');b.innerHTML='<span></span>'+'';b.firstChild.textContent=t.e;b.append(t.t);b.onclick=()=>{$('#sheet').hidden=true;water(t.id)};$('#types').appendChild(b)});
+
+/* ---------- IOS-Skala (Aron et al., 1992) ---------- */
+const IOSD=[46,40,32,24,16,9,3];
+function iosSVG(d){return `<svg viewBox="0 0 120 52" aria-hidden="true"><circle cx="${60-d/2}" cy="26" r="20" fill="#5a5ae0" fill-opacity=".35" stroke="#5a5ae0" stroke-width="2.5"/><circle cx="${60+d/2}" cy="26" r="20" fill="#3fa56a" fill-opacity=".35" stroke="#3fa56a" stroke-width="2.5"/></svg>`}
+IOSD.forEach((d,i)=>{const b=document.createElement('button');b.className='iosopt';b.dataset.v=i+1;b.setAttribute('aria-label','Kreispaar '+(i+1)+' von 7');b.innerHTML=iosSVG(d)+'<span>'+(i+1)+'</span>';
+  b.onclick=()=>{iosVal=i+1;document.querySelectorAll('.iosopt').forEach(x=>x.classList.toggle('sel',x===b));$('#iosSave').disabled=false};$('#iosGrid').appendChild(b)});
+function openIOS(){
+  iosVal=0;document.querySelectorAll('.iosopt').forEach(x=>x.classList.remove('sel'));$('#iosSave').disabled=true;
+  const n=partner()?partner().name:'der anderen Person';
+  $('#iosName').textContent=partner()?partner().name:'Andere Person';
+  $('#iosQ').textContent='Welches der folgenden Kreispaare beschreibt am besten, wie nahe du dich '+(partner()?partner().name:'der anderen Person')+' aktuell fühlst?';
+  $('#ios').hidden=false;
+}
+async function saveIOS(){
+  if(!iosVal)return;const v=iosVal;$('#iosSave').disabled=true;
+  try{const now=Date.now();await fb('POST','/ios/'+mySlot,{v,at:now,name:me.name});await setLast({iosAt:now});$('#ios').hidden=true;toast('Danke! 💚')}
+  catch(e){$('#iosSave').disabled=false;toast('Konnte nicht gespeichert werden.')}
+}
+function tryIOS(){
+  if(!me||iosChecked||!partner()||anyModal())return;
+  if(!myLast.iosAt||Date.now()-myLast.iosAt>7*86400000){iosChecked=true;openIOS()}else iosChecked=true;
 }
 
 /* ---------- Events ---------- */
 EMOJIS.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.setAttribute('aria-label','Reaktion '+e);b.disabled=true;b.onclick=()=>sendReaction(e);$('#reactions').appendChild(b)});
-$('#can').onclick=water;
-$('#accept').onclick=water;
+$('#can').onclick=askContact;
+$('#accept').onclick=askContact;
+$('#sheetCancel').onclick=()=>$('#sheet').hidden=true;
+$('#gear').onclick=()=>{if(!anyModal())openSettings(false)};
+$('#setSave').onclick=saveSettings;$('#setClose').onclick=closeSettings;
+$('#remOn').onchange=syncRemUI;$('#icsBtn').onclick=downloadICS;
+$('#notifBtn').onclick=async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'Benachrichtigungen erlaubt':'Nicht erlaubt')}catch(e){toast('Nicht verfügbar')}};
+$('#iosOpen').onclick=()=>{if(!partner()){toast('Sobald deine Partnerperson dabei ist.');return}$('#settings').hidden=true;openIOS()};
+$('#iosSave').onclick=saveIOS;$('#iosLater').onclick=()=>$('#ios').hidden=true;
+$('#remGo').onclick=askContact;$('#remNo').onclick=()=>{cfg.dismissDay=new Date().toDateString();saveCfg();checkReminder()};
 $('#later').onclick=()=>{dismissedAt=(state||{}).pendingAt||0;renderPending()};
 $('#logout').onclick=logout;
 $('#loginCard').addEventListener('submit',e=>{e.preventDefault();login($('#nameIn').value,$('#roomIn').value)});
-setInterval(()=>{if(me)renderStatus()},30000);
+setInterval(()=>{if(me){renderStatus();renderCondition();checkReminder()}},30000);
 
 (function init(){
   const n=ls.get('plantUser'),r=ls.get('plantRoom');
