@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zusammenpflanze</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fdf3df;--ink:#2b2766;--blue:#5a5ae0;--green:#3fa56a;--pink:#f08fa0;--card:#fffaf0;--line:#efdfb9}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1b3a;--ink:#f6ecd6;--card:#2a2750;--line:#3b376b}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Fredoka",ui-rounded,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{max-width:460px;margin:0 auto;padding:14px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:100vh}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;opacity:.85}
+#who b{font-weight:600}
+#logout{background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+#pending{width:100%;background:var(--card);border:2px solid var(--blue);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+#pending[hidden]{display:none}
+#pending p{margin:0;font-size:17px;font-weight:500}
+#pending .row{display:flex;gap:8px}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:500;font-size:15px}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+</style>
+<main id="app">
+  <header>
+    <div id="who"></div>
+    <button id="logout" hidden>Abmelden</button>
+  </header>
+  <section id="pending" hidden>
+    <p id="pendingText"></p>
+    <div class="row">
+      <button class="btn primary" id="accept">Ja, zusammen wässern 💧</button>
+      <button class="btn ghost" id="later">Später</button>
+    </div>
+  </section>
+
+<style>
+#stage{position:relative;width:min(88vw,380px);aspect-ratio:400/420;margin-top:4px}
+#stage svg.plant{width:100%;height:100%;overflow:visible;display:block}
+#plant{transform-origin:200px 410px;animation:bob 4.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:rotate(-1.8deg) translateY(0)}50%{transform:rotate(1.8deg) translateY(-5px)}}
+.leaf{transform-origin:200px 236px;animation:sway var(--dur,4.6s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes sway{0%,100%{transform:rotate(var(--r1))}50%{transform:rotate(var(--r2))}}
+#leaves{transform-origin:200px 236px}
+#plant.happy #leaves{animation:perk .9s ease-out}
+@keyframes perk{0%{transform:scale(1)}30%{transform:scale(1.07,1.1)}60%{transform:scale(.98,.97)}100%{transform:scale(1)}}
+.eyeL{transform-origin:158px 338px;animation:blink 5.3s infinite}
+.eyeR{transform-origin:241px 338px;animation:wink 7s infinite}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@keyframes wink{0%,58%,72%,100%{transform:scaleY(1)}62%,68%{transform:scaleY(.07)}}
+.pupil{animation:look 6s ease-in-out infinite}
+@keyframes look{0%,100%{transform:translateX(0)}30%{transform:translateX(-5px)}65%{transform:translateX(3px)}}
+#mouth{transform-origin:200px 372px;animation:smile 3.6s ease-in-out infinite}
+@keyframes smile{0%,100%{transform:scale(1)}50%{transform:scale(1.2,1.4)}}
+#plant.happy #mouth{animation:bigsmile 1.8s ease-in-out}
+@keyframes bigsmile{0%,100%{transform:scale(1)}20%,80%{transform:scale(1.7,2.2)}}
+#pourcan{position:absolute;left:-4%;top:-3%;width:34%;opacity:0;transform-origin:70% 62%;pointer-events:none}
+#pourcan.pour{animation:pourc 2.6s ease-in-out}
+@keyframes pourc{0%{opacity:0;transform:translate(-30px,-10px) rotate(0)}15%{opacity:1;transform:rotate(0)}30%,75%{opacity:1;transform:rotate(32deg)}90%{opacity:1;transform:rotate(0)}100%{opacity:0;transform:translate(-30px,-10px)}}
+.drop{position:absolute;width:7px;height:11px;background:#5bb8e8;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;pointer-events:none;animation:fall var(--t,1s) ease-in forwards}
+@keyframes fall{from{transform:translateY(0);opacity:1}85%{opacity:1}to{transform:translateY(var(--h));opacity:0}}
+.float{position:absolute;font-size:34px;pointer-events:none;animation:rise 2.6s ease-out forwards;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+@keyframes rise{0%{transform:translateY(0) scale(.4);opacity:0}15%{opacity:1;transform:translateY(-20px) scale(1.15)}100%{transform:translateY(-190px) scale(1);opacity:0}}
+</style>
+  <div id="stage">
+    <svg class="plant" viewBox="0 0 400 420" aria-label="Eine fröhliche Pflanze in einer blauen Vase mit Gesicht" role="img">
+      <defs>
+        <pattern id="rings" patternUnits="userSpaceOnUse" width="44" height="44">
+          <g fill="none" stroke="#9be8b4" stroke-opacity=".55" stroke-width="2.4">
+            <circle cx="22" cy="22" r="5"/><circle cx="22" cy="22" r="11"/><circle cx="22" cy="22" r="17"/>
+          </g>
+        </pattern>
+      </defs>
+      <ellipse cx="200" cy="410" rx="92" ry="8" fill="#f1dfb3" opacity=".7"/>
+      <g id="plant">
+        <circle cx="86" cy="350" r="16" fill="#5a5ae0"/><circle cx="314" cy="350" r="16" fill="#5a5ae0"/>
+        <path d="M78 348q7 -8 14 0M308 348q7 -8 14 0" fill="none" stroke="#1f1b5e" stroke-width="3" stroke-linecap="round" transform="translate(0 2)"/>
+        <ellipse cx="200" cy="228" rx="34" ry="9" fill="#1f1b5e"/>
+        <g id="leaves"></g>
+        <path d="M168 228 Q200 242 232 228 C228 250 236 262 262 275 C305 295 322 335 308 365 C294 398 252 408 200 408 C148 408 106 398 92 365 C78 335 95 295 138 275 C164 262 172 250 168 228 Z" fill="#5a5ae0"/>
+        <ellipse cx="140" cy="305" rx="26" ry="12" fill="#fff" opacity=".12" transform="rotate(-30 140 305)"/>
+        <g id="frontLeaf"></g>
+        <circle cx="122" cy="370" r="14" fill="#f08fa0" opacity=".9"/><circle cx="278" cy="370" r="14" fill="#f08fa0" opacity=".9"/>
+        <g class="eyeL"><path d="M132 336 Q158 316 185 337 Q158 360 132 336Z" fill="#fff"/>
+          <g class="pupil"><ellipse cx="165" cy="338" rx="10" ry="12" fill="#1f1b5e"/><circle cx="168" cy="333" r="3" fill="#fff"/></g></g>
+        <g class="eyeR"><path d="M215 337 Q242 316 268 336 Q242 360 215 337Z" fill="#fff"/>
+          <g class="pupil"><ellipse cx="248" cy="338" rx="10" ry="12" fill="#1f1b5e"/><circle cx="251" cy="333" r="3" fill="#fff"/></g></g>
+        <path d="M196 350 q4 5 8 0" fill="none" stroke="#1f1b5e" stroke-width="2.5" stroke-linecap="round"/>
+        <path id="mouth" d="M190 369 Q200 384 210 369" fill="none" stroke="#1f1b5e" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <svg id="pourcan" viewBox="0 0 120 100" aria-hidden="true"></svg>
+  </div>
+  <p id="status" role="status"></p>
+
+<style>
+#status{margin:0;font-size:14px;opacity:.8;text-align:center;min-height:21px}
+#controls{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:2px}
+#can{width:108px;height:108px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 var(--line);transition:transform .12s,box-shadow .12s}
+#can svg{width:78px;height:66px;transition:transform .25s}
+#can:active{transform:translateY(5px);box-shadow:0 1px 0 var(--line)}
+#can:active svg,#can.tap svg{transform:rotate(28deg)}
+#can[disabled]{opacity:.6}
+#canLabel{font-size:14px;font-weight:500;margin-top:-6px}
+#reactions{display:flex;gap:8px}
+#reactions button{width:50px;height:50px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:24px;line-height:1;transition:transform .12s}
+#reactions button:active{transform:scale(1.25)}
+#reactions button:disabled{opacity:.45}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:.3s;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+  <div id="controls">
+    <button id="can" aria-label="Pflanze giessen"></button>
+    <div id="canLabel">Giessen</div>
+    <div id="reactions" role="group" aria-label="Reaktion senden"></div>
+  </div>
+</main>
+
+<style>
+#login{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+#login[hidden]{display:none}
+#loginCard{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:26px 22px;width:min(100%,340px);display:flex;flex-direction:column;gap:12px;text-align:center}
+#loginCard h1{margin:0;font-size:26px;font-weight:600}
+#loginCard p{margin:0;font-size:14px;opacity:.8}
+#loginCard input{font:inherit;font-size:18px;text-align:center;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#loginCard input:focus{outline:none;border-color:var(--blue)}
+#loginErr{color:#d2445c;font-size:14px;min-height:18px}
+</style>
+<div id="login">
+  <form id="loginCard" autocomplete="off">
+    <h1>🌱 Zusammenpflanze</h1>
+    <p>Raumcode und Benutzername eingeben. Zwei Personen teilen sich eine Pflanze.</p>
+    <input id="roomIn" maxlength="30" placeholder="Raumcode (z. B. anna-ben)" aria-label="Raumcode" autocapitalize="none" required>
+    <input id="nameIn" maxlength="20" placeholder="Benutzername" aria-label="Benutzername" required>
+    <div id="loginErr" role="alert"></div>
+    <button class="btn primary" id="loginBtn" type="submit">Los geht's</button>
+  </form>
+</div>
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), SVGNS='http://www.w3.org/2000/svg';
+const EMOJIS=['❤️','😍','🌟','👍','😂'];
+let me=null, state=null, busy=false, dismissedAt=0, seenTogether=0, rq=[], rqRun=false;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- Zeichnung ---------- */
+function canSVG(){return '<g fill="none" stroke-linecap="round"><path d="M26 50C2 48 2 78 28 74" stroke="#3f9cc4" stroke-width="7"/><path d="M36 40C36 20 68 20 68 40" stroke="#3f9cc4" stroke-width="6"/><path d="M76 56L106 26" stroke="#3f9cc4" stroke-width="8"/></g><rect x="20" y="38" width="62" height="46" rx="12" fill="#6cc3e6"/><rect x="26" y="44" width="14" height="30" rx="7" fill="#fff" opacity=".35"/><ellipse cx="108" cy="24" rx="10" ry="6" fill="#3f9cc4" transform="rotate(-45 108 24)"/>'}
+$('#can').innerHTML='<svg viewBox="0 0 120 100" aria-hidden="true">'+canSVG()+'</svg>';
+$('#pourcan').innerHTML=canSVG();
+
+const BASE=[200,236];
+const LEAVES=[
+ {a:-52,l:100,rx:30,ry:56,d:1},{a:48,l:104,rx:30,ry:56,d:1},{a:-16,l:126,rx:28,ry:54,d:1},{a:22,l:122,rx:28,ry:54,d:1},
+ {a:-76,l:104,rx:32,ry:60},{a:74,l:106,rx:32,ry:60},{a:-38,l:132,rx:30,ry:58},{a:40,l:134,rx:30,ry:58},{a:-6,l:150,rx:28,ry:56},{a:14,l:140,rx:27,ry:54}
+];
+function leafEl(L,i){
+  const r=L.a*Math.PI/180, sn=Math.sin(r), cs=Math.cos(r);
+  const cx=BASE[0]+sn*L.l, cy=BASE[1]-cs*L.l, ex=BASE[0]+sn*(L.l-L.ry*.85), ey=BASE[1]-cs*(L.l-L.ry*.85);
+  const qx=(BASE[0]+ex)/2+cs*10*(i%2?1:-1), qy=(BASE[1]+ey)/2+sn*10*(i%2?1:-1);
+  const g=document.createElementNS(SVGNS,'g'); g.setAttribute('class','leaf');
+  const s1=(i%2?-1:1)*(1.4+(i%3)*.9);
+  g.style.setProperty('--r1',s1+'deg'); g.style.setProperty('--r2',(-s1)+'deg');
+  g.style.setProperty('--dl',(-i*.55)+'s'); g.style.setProperty('--dur',(4+(i%4)*.5)+'s');
+  const fill=L.d?'#2c7d4d':'#47ad70';
+  g.innerHTML=`<path d="M${BASE[0]} ${BASE[1]} Q${qx} ${qy} ${ex} ${ey}" fill="none" stroke="${L.d?'#25693f':'#2f8c58'}" stroke-width="5" stroke-linecap="round"/>`+
+   `<ellipse cx="${cx}" cy="${cy}" rx="${L.rx}" ry="${L.ry}" fill="${fill}" transform="rotate(${L.a} ${cx} ${cy})"/>`+
+   `<ellipse cx="${cx}" cy="${cy}" rx="${L.rx}" ry="${L.ry}" fill="url(#rings)" transform="rotate(${L.a} ${cx} ${cy})"/>`;
+  return g;
+}
+LEAVES.forEach((L,i)=>$('#leaves').appendChild(leafEl(L,i)));
+$('#frontLeaf').appendChild(leafEl({a:24,l:62,rx:26,ry:52},3));
+
+/* ---------- Helfer ---------- */
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3000)}
+function ago(t){const s=(Date.now()-t)/1000;if(s<45)return 'gerade eben';const m=Math.round(s/60);if(m<60)return 'vor '+m+' Min.';const h=Math.round(m/60);if(h<24)return 'vor '+h+' Std.';const d=Math.round(h/24);return 'vor '+d+(d===1?' Tag':' Tagen')}
+function floatEmoji(e,x){const st=$('#stage'),s=document.createElement('span');s.className='float';s.textContent=e;s.style.left=(x??(20+Math.random()*60))+'%';s.style.top=(30+Math.random()*25)+'%';st.appendChild(s);s.addEventListener('animationend',()=>s.remove())}
+function playWater(){
+  const st=$('#stage'),can=$('#pourcan'),pl=$('#plant');
+  can.classList.remove('pour');void can.getBoundingClientRect();can.classList.add('pour');
+  const h=st.clientHeight*.5;
+  for(let i=0;i<26;i++)setTimeout(()=>{const d=document.createElement('div');d.className='drop';d.style.left=(30+Math.random()*30)+'%';d.style.top='14%';d.style.setProperty('--h',h+'px');d.style.setProperty('--t',(.8+Math.random()*.4)+'s');st.appendChild(d);d.addEventListener('animationend',()=>d.remove())},500+i*55);
+  setTimeout(()=>{pl.classList.add('happy');['✨','✨','💚'].forEach((e,i)=>setTimeout(()=>floatEmoji(e),i*250))},1200);
+  setTimeout(()=>pl.classList.remove('happy'),3200);
+}
+function partner(){return partnerInfo}
+
+/* ---------- Anzeige ---------- */
+function renderWho(){
+  if(!me){$('#who').textContent='';$('#logout').hidden=true;return}
+  const p=partner(),w=$('#who');w.textContent='';
+  const b=document.createElement('b');b.textContent=me.name;w.append('Du: ',b,' · ',p?'Partner: '+p.name:'warte auf die zweite Person …');
+  $('#logout').hidden=false;
+  $('#reactions').querySelectorAll('button').forEach(x=>x.disabled=!p);
+}
+function renderStatus(){
+  const s=state||{};let t='Noch nie gegossen – die Pflanze freut sich auf Wasser.';
+  if(s.lastWateredAt){t='💧 Zuletzt gegossen von '+(s.lastWateredBy===me?.key?'dir':(s.lastWateredByName||'?'))+' · '+ago(s.lastWateredAt);
+    if(s.togetherAt)t+='  |  zusammen: '+ago(s.togetherAt)}
+  $('#status').textContent=t;
+}
+function renderPending(){
+  const s=state||{},p=s.pending&&s.pendingFrom!==me.key&&dismissedAt!==s.pendingAt;
+  $('#pending').hidden=!p;
+  if(p)$('#pendingText').textContent=(s.pendingFromName||'Dein Partner')+' hat die Pflanze gegossen. Zusammen wässern? 💧';
+}
+function checkTogether(){
+  const s=state||{};
+  if(s.togetherAt&&s.togetherBy!==me.key&&s.togetherAt>seenTogether){
+    seenTogether=s.togetherAt;ls.set('plantSeenTogether',String(seenTogether));
+    playWater();toast((s.togetherByName||'Dein Partner')+' hat mit dir zusammen gewässert 💧💧');
+    ['💞','💧','💞'].forEach((e,i)=>setTimeout(()=>floatEmoji(e),600+i*300));
+  }
+}
+
+/* ---------- Speicher (Firebase Realtime Database, REST) ---------- */
+const DBURL=((window.PLANT_CONFIG||{}).databaseURL||'').replace(/\/$/,'');
+let roomCode=null,mySlot=null,partnerInfo=null,polling=false,pollTimer=null;
+async function fb(method,path,body){
+  const o={method};if(body!==undefined){o.headers={'Content-Type':'application/json'};o.body=JSON.stringify(body)}
+  const r=await fetch(DBURL+'/rooms/'+roomCode+path+'.json',o);
+  if(!r.ok)throw new Error('http '+r.status);
+  return r.json();
+}
+function applyRoom(room){
+  const u=room.users||{};
+  const slot=['a','b'].find(x=>u[x]&&u[x].key===me.key);if(slot)mySlot=slot;
+  const o=u[mySlot==='a'?'b':'a'];partnerInfo=o?{key:o.key,name:o.name}:null;
+  state=room.state||{};
+  renderWho();renderStatus();renderPending();checkTogether();
+  const inbox=(room.inbox||{})[mySlot]||{};
+  Object.keys(inbox).forEach(k=>{if(rq.length<6)rq.push(inbox[k]);fb('DELETE','/inbox/'+mySlot+'/'+k).catch(()=>{})});
+  runQueue();
+}
+async function poll(){
+  if(!me||polling)return;polling=true;
+  try{applyRoom((await fb('GET',''))||{})}catch(e){$('#status').textContent='Verbindung verloren …'}
+  finally{polling=false}
+}
+
+/* ---------- Aktionen ---------- */
+async function water(){
+  if(busy||!me)return;busy=true;$('#can').disabled=true;
+  playWater();
+  try{
+    const s=(await fb('GET','/state'))||{},now=Date.now(),accepting=s.pending&&s.pendingFrom!==me.key;
+    Object.assign(s,{lastWateredAt:now,lastWateredBy:me.key,lastWateredByName:me.name});
+    if(accepting)Object.assign(s,{pending:false,togetherAt:now,togetherBy:me.key,togetherByName:me.name});
+    else if(!s.pending||s.pendingFrom===me.key)Object.assign(s,{pending:true,pendingFrom:me.key,pendingFromName:me.name,pendingAt:now});
+    await fb('PUT','/state',s);state=s;renderStatus();renderPending();
+    toast(accepting?'Zusammen gewässert 💧💧':(partner()?'Gegossen! '+partner().name+' wird gefragt.':'Gegossen!'));
+  }catch(e){toast('Konnte nicht gespeichert werden.')}
+  setTimeout(()=>{busy=false;$('#can').disabled=false},2200);
+}
+async function sendReaction(e){
+  if(!me||!partner())return;floatEmoji(e,50);
+  try{await fb('POST','/inbox/'+(mySlot==='a'?'b':'a'),{emoji:e,fromName:me.name,at:Date.now()});toast('Gesendet '+e)}
+  catch(err){toast('Reaktion konnte nicht gesendet werden.')}
+}
+function runQueue(){
+  if(rqRun)return;rqRun=true;
+  (function step(){const r=rq.shift();if(!r){rqRun=false;return}
+    floatEmoji(r.emoji);toast((r.fromName||'Dein Partner')+' schickt dir '+r.emoji);
+    setTimeout(step,700)})();
+}
+
+/* ---------- Login & Start ---------- */
+function loginErr(t){$('#loginErr').textContent=t||''}
+async function login(rawName,rawRoom,silent){
+  const name=(rawName||'').trim().slice(0,20),room=(rawRoom||'').trim().toLowerCase();
+  if(!DBURL){loginErr('Die App ist noch nicht eingerichtet (config.js fehlt).');return}
+  if(!name||!/^[a-z0-9_-]{3,30}$/.test(room)){loginErr('Bitte Raumcode (3–30 Zeichen: a–z, 0–9, - _) und Namen eingeben.');return}
+  $('#loginBtn').disabled=true;loginErr('');
+  try{
+    roomCode=room;const key=name.toLowerCase();
+    const r=(await fb('GET',''))||{},u=r.users||{};
+    let slot=['a','b'].find(x=>u[x]&&u[x].key===key);
+    if(!slot){
+      slot=['a','b'].find(x=>!u[x]);
+      if(!slot){loginErr('In diesem Raum sind schon zwei Personen. Stimmt dein Name?');roomCode=null;return}
+      await fb('PUT','/users/'+slot,{key,name});
+    }
+    me={key,name};mySlot=slot;ls.set('plantUser',name);ls.set('plantRoom',room);
+    $('#login').hidden=true;seenTogether=+(ls.get('plantSeenTogether')||0);
+    await poll();clearInterval(pollTimer);pollTimer=setInterval(poll,3000);
+  }catch(e){roomCode=null;me=null;if(!silent)loginErr('Keine Verbindung zum Speicher. Bitte nochmal versuchen.');$('#login').hidden=false}
+  finally{$('#loginBtn').disabled=false}
+}
+function logout(){
+  clearInterval(pollTimer);me=null;state=null;partnerInfo=null;roomCode=null;ls.del('plantUser');ls.del('plantRoom');
+  renderWho();$('#pending').hidden=true;$('#status').textContent='';$('#login').hidden=false;$('#nameIn').value='';$('#roomIn').value='';
+}
+
+/* ---------- Events ---------- */
+EMOJIS.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.setAttribute('aria-label','Reaktion '+e);b.disabled=true;b.onclick=()=>sendReaction(e);$('#reactions').appendChild(b)});
+$('#can').onclick=water;
+$('#accept').onclick=water;
+$('#later').onclick=()=>{dismissedAt=(state||{}).pendingAt||0;renderPending()};
+$('#logout').onclick=logout;
+$('#loginCard').addEventListener('submit',e=>{e.preventDefault();login($('#nameIn').value,$('#roomIn').value)});
+setInterval(()=>{if(me)renderStatus()},30000);
+
+(function init(){
+  const n=ls.get('plantUser'),r=ls.get('plantRoom');
+  if(n)$('#nameIn').value=n;if(r)$('#roomIn').value=r;
+  if(n&&r)login(n,r,true);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+})();
+})();
+</script>
+</body>
+</html>
