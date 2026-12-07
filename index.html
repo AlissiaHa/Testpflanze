@@ -52,6 +52,10 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
 .leaf{transform-origin:200px 236px;animation:sway var(--dur,4.6s) ease-in-out infinite;animation-delay:var(--dl,0s)}
 @keyframes sway{0%,100%{transform:rotate(var(--r1))}50%{transform:rotate(var(--r2))}}
 #leaves{transform-origin:200px 236px}
+#size{transform-origin:200px 410px;transform:scale(var(--sz,.6));transition:transform 1.2s cubic-bezier(.3,1.4,.5,1)}
+.lg{transform-origin:200px 236px;transform:scale(0);opacity:0;transition:transform 1s cubic-bezier(.3,1.5,.5,1),opacity .4s}
+.leaf.on .lg{transform:scale(1);opacity:1}
+#plant.notrans #size,#plant.notrans .lg{transition:none}
 #plant.happy #leaves{animation:perk .9s ease-out}
 @keyframes perk{0%{transform:scale(1)}30%{transform:scale(1.07,1.1)}60%{transform:scale(.98,.97)}100%{transform:scale(1)}}
 .eyeL{transform-origin:158px 338px;animation:blink 5.3s infinite}
@@ -82,7 +86,7 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
         </pattern>
       </defs>
       <ellipse cx="200" cy="410" rx="92" ry="8" fill="#f1dfb3" opacity=".7"/>
-      <g id="plant">
+      <g id="plant"><g id="size">
         <circle cx="86" cy="350" r="16" fill="#5a5ae0"/><circle cx="314" cy="350" r="16" fill="#5a5ae0"/>
         <path d="M78 348q7 -8 14 0M308 348q7 -8 14 0" fill="none" stroke="#1f1b5e" stroke-width="3" stroke-linecap="round" transform="translate(0 2)"/>
         <ellipse cx="200" cy="228" rx="34" ry="9" fill="#1f1b5e"/>
@@ -97,14 +101,14 @@ header{width:100%;display:flex;justify-content:space-between;align-items:center;
           <g class="pupil"><ellipse cx="248" cy="338" rx="10" ry="12" fill="#1f1b5e"/><circle cx="251" cy="333" r="3" fill="#fff"/></g></g>
         <path d="M196 350 q4 5 8 0" fill="none" stroke="#1f1b5e" stroke-width="2.5" stroke-linecap="round"/>
         <path id="mouth" d="M190 369 Q200 384 210 369" fill="none" stroke="#1f1b5e" stroke-width="3.5" stroke-linecap="round"/>
-      </g>
+      </g></g>
     </svg>
     <svg id="pourcan" viewBox="0 0 120 100" aria-hidden="true"></svg>
   </div>
   <p id="status" role="status"></p>
 
 <style>
-#status{margin:0;font-size:14px;opacity:.8;text-align:center;min-height:21px}
+#status{white-space:pre-line;margin:0;font-size:14px;opacity:.8;text-align:center;min-height:21px}
 #controls{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:2px}
 #can{width:108px;height:108px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 var(--line);transition:transform .12s,box-shadow .12s}
 #can svg{width:78px;height:66px;transition:transform .25s}
@@ -163,9 +167,10 @@ $('#pourcan').innerHTML=canSVG();
 
 const BASE=[200,236];
 const LEAVES=[
- {a:-52,l:100,rx:30,ry:56,d:1},{a:48,l:104,rx:30,ry:56,d:1},{a:-16,l:126,rx:28,ry:54,d:1},{a:22,l:122,rx:28,ry:54,d:1},
- {a:-76,l:104,rx:32,ry:60},{a:74,l:106,rx:32,ry:60},{a:-38,l:132,rx:30,ry:58},{a:40,l:134,rx:30,ry:58},{a:-6,l:150,rx:28,ry:56},{a:14,l:140,rx:27,ry:54}
+ {a:-52,l:100,rx:30,ry:56,d:1,n:9},{a:48,l:104,rx:30,ry:56,d:1,n:10},{a:-16,l:126,rx:28,ry:54,d:1,n:5},{a:22,l:122,rx:28,ry:54,d:1,n:6},
+ {a:-76,l:104,rx:32,ry:60,n:7},{a:74,l:106,rx:32,ry:60,n:8},{a:-38,l:132,rx:30,ry:58,n:3},{a:40,l:134,rx:30,ry:58,n:4},{a:-6,l:150,rx:28,ry:56,n:1},{a:14,l:140,rx:27,ry:54,n:2}
 ];
+const FRONT={a:24,l:62,rx:26,ry:52,n:11}, MAXLEAVES=11;
 function leafEl(L,i){
   const r=L.a*Math.PI/180, sn=Math.sin(r), cs=Math.cos(r);
   const cx=BASE[0]+sn*L.l, cy=BASE[1]-cs*L.l, ex=BASE[0]+sn*(L.l-L.ry*.85), ey=BASE[1]-cs*(L.l-L.ry*.85);
@@ -175,13 +180,14 @@ function leafEl(L,i){
   g.style.setProperty('--r1',s1+'deg'); g.style.setProperty('--r2',(-s1)+'deg');
   g.style.setProperty('--dl',(-i*.55)+'s'); g.style.setProperty('--dur',(4+(i%4)*.5)+'s');
   const fill=L.d?'#2c7d4d':'#47ad70';
-  g.innerHTML=`<path d="M${BASE[0]} ${BASE[1]} Q${qx} ${qy} ${ex} ${ey}" fill="none" stroke="${L.d?'#25693f':'#2f8c58'}" stroke-width="5" stroke-linecap="round"/>`+
+  g.dataset.n=L.n;
+  g.innerHTML='<g class="lg">'+`<path d="M${BASE[0]} ${BASE[1]} Q${qx} ${qy} ${ex} ${ey}" fill="none" stroke="${L.d?'#25693f':'#2f8c58'}" stroke-width="5" stroke-linecap="round"/>`+
    `<ellipse cx="${cx}" cy="${cy}" rx="${L.rx}" ry="${L.ry}" fill="${fill}" transform="rotate(${L.a} ${cx} ${cy})"/>`+
-   `<ellipse cx="${cx}" cy="${cy}" rx="${L.rx}" ry="${L.ry}" fill="url(#rings)" transform="rotate(${L.a} ${cx} ${cy})"/>`;
+   `<ellipse cx="${cx}" cy="${cy}" rx="${L.rx}" ry="${L.ry}" fill="url(#rings)" transform="rotate(${L.a} ${cx} ${cy})"/>`+'</g>';
   return g;
 }
 LEAVES.forEach((L,i)=>$('#leaves').appendChild(leafEl(L,i)));
-$('#frontLeaf').appendChild(leafEl({a:24,l:62,rx:26,ry:52},3));
+$('#frontLeaf').appendChild(leafEl(FRONT,3));
 
 /* ---------- Helfer ---------- */
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3000)}
@@ -196,6 +202,14 @@ function playWater(){
   setTimeout(()=>pl.classList.remove('happy'),3200);
 }
 function partner(){return partnerInfo}
+function renderPlant(n){
+  n=Math.max(0,Math.min(MAXLEAVES,+n||0));
+  document.querySelectorAll('.leaf').forEach(l=>l.classList.toggle('on',+l.dataset.n<=n));
+  $('#size').style.setProperty('--sz',(0.6+0.4*n/MAXLEAVES).toFixed(3));
+  renderPlant.n=n;
+}
+$('#plant').classList.add('notrans');renderPlant(0);
+requestAnimationFrame(()=>requestAnimationFrame(()=>$('#plant').classList.remove('notrans')));
 
 /* ---------- Anzeige ---------- */
 function renderWho(){
@@ -209,12 +223,13 @@ function renderStatus(){
   const s=state||{};let t='Noch nie gegossen – die Pflanze freut sich auf Wasser.';
   if(s.lastWateredAt){t='💧 Zuletzt gegossen von '+(s.lastWateredBy===me?.key?'dir':(s.lastWateredByName||'?'))+' · '+ago(s.lastWateredAt);
     if(s.togetherAt)t+='  |  zusammen: '+ago(s.togetherAt)}
+  if(s.leaves)t+='\n🍃 '+s.leaves+(s.leaves===1?' Blatt':' Blätter');
   $('#status').textContent=t;
 }
 function renderPending(){
   const s=state||{},p=s.pending&&s.pendingFrom!==me.key&&dismissedAt!==s.pendingAt;
   $('#pending').hidden=!p;
-  if(p)$('#pendingText').textContent=(s.pendingFromName||'Dein Partner')+' hat die Pflanze gegossen. Zusammen wässern? 💧';
+  if(p)$('#pendingText').textContent=(s.pendingFromName||'Dein Partner')+' hat an dich gedacht 💚';
 }
 function checkTogether(){
   const s=state||{};
@@ -239,7 +254,7 @@ function applyRoom(room){
   const slot=['a','b'].find(x=>u[x]&&u[x].key===me.key);if(slot)mySlot=slot;
   const o=u[mySlot==='a'?'b':'a'];partnerInfo=o?{key:o.key,name:o.name}:null;
   state=room.state||{};
-  renderWho();renderStatus();renderPending();checkTogether();
+  renderWho();renderStatus();renderPending();checkTogether();if(!busy)renderPlant(state.leaves);
   const inbox=(room.inbox||{})[mySlot]||{};
   Object.keys(inbox).forEach(k=>{if(rq.length<6)rq.push(inbox[k]);fb('DELETE','/inbox/'+mySlot+'/'+k).catch(()=>{})});
   runQueue();
@@ -256,10 +271,10 @@ async function water(){
   playWater();
   try{
     const s=(await fb('GET','/state'))||{},now=Date.now(),accepting=s.pending&&s.pendingFrom!==me.key;
-    Object.assign(s,{lastWateredAt:now,lastWateredBy:me.key,lastWateredByName:me.name});
+    Object.assign(s,{lastWateredAt:now,lastWateredBy:me.key,lastWateredByName:me.name,leaves:Math.min(MAXLEAVES,(s.leaves||0)+1)});
     if(accepting)Object.assign(s,{pending:false,togetherAt:now,togetherBy:me.key,togetherByName:me.name});
     else if(!s.pending||s.pendingFrom===me.key)Object.assign(s,{pending:true,pendingFrom:me.key,pendingFromName:me.name,pendingAt:now});
-    await fb('PUT','/state',s);state=s;renderStatus();renderPending();
+    await fb('PUT','/state',s);state=s;renderStatus();renderPending();setTimeout(()=>renderPlant(s.leaves),1400);
     toast(accepting?'Zusammen gewässert 💧💧':(partner()?'Gegossen! '+partner().name+' wird gefragt.':'Gegossen!'));
   }catch(e){toast('Konnte nicht gespeichert werden.')}
   setTimeout(()=>{busy=false;$('#can').disabled=false},2200);
